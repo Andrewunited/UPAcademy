@@ -4,7 +4,7 @@
 <meta charset="utf-8"><base href="./"><meta name="up-google" content="1"><script>(function () {
   function check() {
     fetch('version.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
-      if (d.v === '5ef48546f8' || sessionStorage.getItem('up-version') === d.v) return;
+      if (d.v === '45be03ff3c' || sessionStorage.getItem('up-version') === d.v) return;
       sessionStorage.setItem('up-version', d.v);
       return fetch(location.href, { cache: 'reload' }).then(function () { location.reload(); });
     }).catch(function () {});
@@ -13,7 +13,7 @@
   addEventListener('pageshow', function (e) { if (e.persisted) check(); });
 })();</script><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Training · UP Academy</title>
-<link rel="icon" href="favicon.svg"><link rel="stylesheet" href="up.css?v=5ef48546f8"><link rel="stylesheet" href="portal.css?v=5ef48546f8">
+<link rel="icon" href="favicon.svg"><link rel="stylesheet" href="up.css?v=45be03ff3c"><link rel="stylesheet" href="portal.css?v=45be03ff3c">
 </head>
 <body>
 <main>
@@ -21,29 +21,32 @@
   <div class="hub-grid" id="tools"></div>
 </main>
 <script type="module">
-  import { boot, api, t, esc, onLang, portal } from './core.js?v=5ef48546f8';
-  import { MODULES } from './rules.mjs?v=5ef48546f8';
+  import { boot, api, t, esc, onLang, portal } from './core.js?v=45be03ff3c';
+  import { MODULES } from './rules.mjs?v=45be03ff3c';
   await boot({ active: 'training' });
-  const [cat, academy, sandbox, decks] = await Promise.all([
+  // The boxes show at once; each person's progress fills in when it arrives.
+  let cat = null, academy = {}, sandbox = {}, decks = {};
+  function render() {
+    const results = academy.data?.results || {};
+    const mods = cat ? cat.academy.filter(i => /^m\d/.test(i.id)) : [];
+    const orders = sandbox.data || [];
+    const progress = cat ? {
+      academy: t('p_prog_academy', { n: mods.filter(i => results[i.id]?.pass).length, total: mods.length }),
+      sandbox: orders.length ? t('p_prog_sandbox', { n: orders.length, avg: Math.round(orders.reduce((a, o) => a + o.score, 0) / orders.length) }) : t('p_prog_none'),
+      decks: t('p_prog_decks', { n: Object.keys(decks.data?.done || {}).length, total: cat.decks.length }),
+    } : {};
+    document.getElementById('tools').innerHTML = MODULES.map(m =>
+      `<a class="hub-card" href="${m.href}"><span class="tile-icon" aria-hidden="true">${m.icon}</span><h3>${esc(t('nav_' + m.id))}</h3><span class="muted small">${esc(t('p_desc_' + m.id))}</span><span class="tile-foot">${esc(progress[m.id] || '…')}</span></a>`).join('') + (portal.report ?
+      `<a class="hub-card" href="report-card"><span class="tile-icon" aria-hidden="true">📈</span><h3>${esc(t('nav_report_card'))}</h3><span class="muted small">${esc(t('p_desc_report_card'))}</span></a>` : '');
+  }
+  render(); onLang(render);
+  [cat, academy, sandbox, decks] = await Promise.all([
     api('/api/portal/catalog'),
     api('/api/portal/state/academy'),
     api('/api/portal/state/sandbox'),
     api('/api/portal/state/decks'),
   ]);
-  function render() {
-    const results = academy.data?.results || {};
-    const mods = cat.academy.filter(i => /^m\d/.test(i.id));
-    const orders = sandbox.data || [];
-    const progress = {
-      academy: t('p_prog_academy', { n: mods.filter(i => results[i.id]?.pass).length, total: mods.length }),
-      sandbox: orders.length ? t('p_prog_sandbox', { n: orders.length, avg: Math.round(orders.reduce((a, o) => a + o.score, 0) / orders.length) }) : t('p_prog_none'),
-      decks: t('p_prog_decks', { n: Object.keys(decks.data?.done || {}).length, total: cat.decks.length }),
-    };
-    document.getElementById('tools').innerHTML = MODULES.map(m =>
-      `<a class="hub-card" href="${m.href}"><span class="tile-icon" aria-hidden="true">${m.icon}</span><h3>${esc(t('nav_' + m.id))}</h3><span class="muted small">${esc(t('p_desc_' + m.id))}</span><span class="tile-foot">${esc(progress[m.id])}</span></a>`).join('') + (portal.report ?
-      `<a class="hub-card" href="report-card"><span class="tile-icon" aria-hidden="true">📈</span><h3>${esc(t('nav_report_card'))}</h3><span class="muted small">${esc(t('p_desc_report_card'))}</span></a>` : '');
-  }
-  render(); onLang(render);
+  render();
 </script>
 </body>
 </html>

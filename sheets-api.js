@@ -1,6 +1,6 @@
 // Backend for the site when accounts and grades live in a Google Sheet (google/backend.js).
 // Same contract as demo-api.js: resolves { status, data } for the portal's /api routes.
-import { API_URL } from './config.js?v=5ef48546f8';
+import { API_URL } from './config.js?v=45be03ff3c';
 
 const TOKEN_KEY = 'up_token';
 const token = () => { try { return localStorage.getItem(TOKEN_KEY) || ''; } catch { return ''; } };

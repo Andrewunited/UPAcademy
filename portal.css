@@ -1,7 +1,4 @@
 /* Portal screens: home tiles, training frames, slide decks, settings. Uses the tokens in up.css. */
-.hero { background: var(--up-ink); color: #fff; border-radius: var(--radius); border-left: 8px solid var(--up-orange); padding: 24px 26px; margin-bottom: 20px; }
-.hero h1 { margin: 0 0 4px; }
-.hero .muted { color: #cfcac2; }
 .hub-card h3 { margin: 8px 0 4px; }
 .hub-card { display: flex; flex-direction: column; align-items: flex-start; }
 .tile-icon { font-size: 28px; }
@@ -22,8 +19,7 @@ body.app-page { display: flex; flex-direction: column; height: 100vh; height: 10
 .deck-frame { width: 100%; aspect-ratio: 16 / 9; border: 1px solid var(--up-line); border-radius: 8px; }
 .card + .card, .deck-grid + .card, .card + .deck-grid { margin-top: 18px; }
 
-.subnav { display: flex; gap: 4px; max-width: 1200px; margin: 0 auto; padding: 8px 20px 0; flex-wrap: wrap; }
-@media print { .subnav, .app-bar { display: none; } }
+@media print { .app-bar { display: none; } }
 
 /* Seven sections plus the user box: keep the top bar on one line on a laptop. */
 .topbar .nav { gap: 2px; }
@@ -48,8 +44,6 @@ body.app-page { display: flex; flex-direction: column; height: 100vh; height: 10
 @media (min-width: 721px) { .topbar .nav { flex: 1; } .topbar .spacer { display: none; } }
 .topbar .nav a:first-child { margin-left: auto; }
 .topbar .nav a:last-child { margin-right: auto; }
-.subnav { justify-content: center; }
-.hero { text-align: center; border-left: 0; border-top: 8px solid var(--up-orange); }
 .page-head { justify-content: center; text-align: center; }
 .page-head > div { width: 100%; }
 .page-head .spacer { display: none; }
