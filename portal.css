@@ -23,8 +23,6 @@ body.app-page { display: flex; flex-direction: column; height: 100vh; height: 10
 .card + .card, .deck-grid + .card, .card + .deck-grid { margin-top: 18px; }
 
 .subnav { display: flex; gap: 4px; max-width: 1200px; margin: 0 auto; padding: 8px 20px 0; flex-wrap: wrap; }
-.matrix td, .matrix th { text-align: center; }
-.matrix td:first-child, .matrix th:first-child { text-align: left; }
 @media print { .subnav, .app-bar { display: none; } }
 
 /* Seven sections plus the user box: keep the top bar on one line on a laptop. */

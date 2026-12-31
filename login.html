@@ -4,7 +4,7 @@
 <meta charset="utf-8"><base href="./"><meta name="up-google" content="1"><script>(function () {
   function check() {
     fetch('version.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
-      if (d.v === 'baf6d1ff7f' || sessionStorage.getItem('up-version') === d.v) return;
+      if (d.v === '5ef48546f8' || sessionStorage.getItem('up-version') === d.v) return;
       sessionStorage.setItem('up-version', d.v);
       return fetch(location.href, { cache: 'reload' }).then(function () { location.reload(); });
     }).catch(function () {});
@@ -13,7 +13,7 @@
   addEventListener('pageshow', function (e) { if (e.persisted) check(); });
 })();</script><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sign in · UP Academy</title>
-<link rel="icon" href="favicon.svg"><link rel="stylesheet" href="up.css?v=baf6d1ff7f"><link rel="stylesheet" href="portal.css?v=baf6d1ff7f">
+<link rel="icon" href="favicon.svg"><link rel="stylesheet" href="up.css?v=5ef48546f8"><link rel="stylesheet" href="portal.css?v=5ef48546f8">
 </head>
 <body>
 <div class="login-wrap">
@@ -35,13 +35,13 @@
   </form>
 </div>
 <script type="module">
-  import { applyI18n, toggleLang, onLang, api, errorText, STATIC, t, esc } from './core.js?v=baf6d1ff7f';
+  import { applyI18n, toggleLang, onLang, api, errorText, STATIC, t, esc } from './core.js?v=5ef48546f8';
   const u = document.getElementById('u'), p = document.getElementById('p');
   applyI18n();
   document.getElementById('lang').onclick = toggleLang;
   if (STATIC) {
     // Demo build: show the starter accounts; click one to fill the form.
-    const { DEMO_ACCOUNTS } = await import('./demo-api.js?v=baf6d1ff7f');
+    const { DEMO_ACCOUNTS } = await import('./demo-api.js?v=5ef48546f8');
     const box = document.getElementById('demo');
     const render = () => {
       box.innerHTML = `<b>🧪 ${esc(t('demo_title'))}</b> <span class="small">${esc(t('demo_banner'))}</span>

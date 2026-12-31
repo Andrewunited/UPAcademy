@@ -1,5 +1,5 @@
 // Shared runtime for every portal page: language, API, top bar, helpers.
-import { DICT } from './i18n.js?v=baf6d1ff7f';
+import { DICT } from './i18n.js?v=5ef48546f8';
 
 // ---------- language ----------
 const LANG_KEY = 'up_lang';
@@ -43,8 +43,8 @@ export const STATIC = !!document.querySelector('meta[name="up-static"]');
 export const GOOGLE = !!document.querySelector('meta[name="up-google"]');
 
 async function send(path, { method, body }) {
-  if (GOOGLE) return (await import('./sheets-api.js?v=baf6d1ff7f')).sheetsApi(path, { method, body });
-  if (STATIC) return (await import('./demo-api.js?v=baf6d1ff7f')).demoApi(path, { method, body });
+  if (GOOGLE) return (await import('./sheets-api.js?v=5ef48546f8')).sheetsApi(path, { method, body });
+  if (STATIC) return (await import('./demo-api.js?v=5ef48546f8')).demoApi(path, { method, body });
   const opts = { method, headers: {}, credentials: 'same-origin' };
   if (body !== undefined) { opts.headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify(body); }
   const res = await fetch(new URL(path.replace(/^\//, ''), document.baseURI), opts);
@@ -62,26 +62,26 @@ export async function api(path, { method = 'GET', body, form } = {}) {
 }
 
 export async function resetDemo() {
-  await (await import('./demo-api.js?v=baf6d1ff7f')).resetDemo();
+  await (await import('./demo-api.js?v=5ef48546f8')).resetDemo();
   location.href = 'login';
 }
 
 // ---------- page shell ----------
-// What this person may open, filled in by boot().
-export const portal = { modules: [], links: [], admin: false, report: false };
+// Filled in by boot(). `report` is true for moderators, admins and the owner.
+export const portal = { report: false };
 // Academy, sandbox and decks live together under Training.
 export const TRAINING = ['academy', 'sandbox', 'decks'];
 const NAV = [
   { href: './', id: 'home' },
-  { href: 'training', id: 'training', when: () => portal.report || TRAINING.some(m => portal.modules.includes(m)) },
+  { href: 'training', id: 'training' },
   { href: 'users', id: 'users' },
 ];
 const TRAINING_NAV = [
   { href: 'training', key: 'p_overview', id: 'training' },
-  ...TRAINING.map(m => ({ href: m, key: 'nav_' + m, id: m, module: m })),
+  ...TRAINING.map(m => ({ href: m, key: 'nav_' + m, id: m })),
   { href: 'report-card', key: 'nav_report_card', id: 'report_card', when: () => portal.report },
 ];
-export async function boot({ active, module, report } = {}) {
+export async function boot({ active, report } = {}) {
   applyI18n();
   let user;
   try {
@@ -93,7 +93,7 @@ export async function boot({ active, module, report } = {}) {
     }
     throw e;
   }
-  if ((module && !portal.modules.includes(module)) || (report && !portal.report)) {
+  if (report && !portal.report) {
     location.replace('./'); await new Promise(() => {});   // leaving the page
   }
   renderTopbar(user, active);
@@ -108,7 +108,7 @@ function renderTopbar(user, active) {
     <div class="topbar-inner">
       <a class="brand" href="./"><img src="logo-mark.svg" alt=""><span class="wordmark"><b>United</b> Porte</span>
         <span class="brand-sub" data-i18n="app_name"></span></a>
-      <nav class="nav">${NAV.filter(n => (!n.module || portal.modules.includes(n.module)) && (!n.when || n.when())).map(n =>
+      <nav class="nav">${NAV.map(n =>
         `<a href="${n.href}" class="${n.id === section ? 'active' : ''}"><span data-i18n="nav_${n.id}"></span></a>`).join('')}</nav>
       <span class="spacer"></span>
       <div class="user-box">
@@ -123,7 +123,7 @@ function renderTopbar(user, active) {
   if (tabs) {
     const sub = document.createElement('nav');
     sub.className = 'subnav nav no-print';
-    sub.innerHTML = tabs.filter(n => (!n.when || n.when()) && (!n.module || portal.modules.includes(n.module))).map(n =>
+    sub.innerHTML = tabs.filter(n => !n.when || n.when()).map(n =>
       `<a href="${n.href}" class="${n.id === active ? 'active' : ''}"><span data-i18n="${n.key}"></span></a>`).join('');
     bar.after(sub);
     applyI18n(sub);

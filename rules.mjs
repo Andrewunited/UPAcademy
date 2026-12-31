@@ -1,42 +1,21 @@
-// Portal permissions and result tracking. Used by BOTH the Node server and the
+// Roles (who manages accounts and sees grades) and result tracking. Used by BOTH the Node server and the
 // browser demo, so the two can never disagree about who may do what.
 // 'staff' is shown as Sales (the id is kept so existing accounts carry over).
 export const ROLES = ['staff', 'service', 'moderator', 'admin'];
 // Ordinary employee roles: what a moderator may create and look after.
 const PLAIN = ['staff', 'service'];
-const ALL_TOOLS = ['staff', 'service', 'moderator'];
 
-// The tools inside the portal. To add one: add a row here, its page in public/,
-// and a nav string (nav_<id>) in i18n.js. Admins then choose who sees it in Settings.
+// The three training tools. Every account can open all of them.
 export const MODULES = [
-  { id: 'academy', href: 'academy', icon: '🎓', roles: ALL_TOOLS },
-  { id: 'sandbox', href: 'sandbox', icon: '🧾', roles: ALL_TOOLS },
-  { id: 'decks', href: 'decks', icon: '📊', roles: ALL_TOOLS },
+  { id: 'academy', href: 'academy', icon: '🎓' },
+  { id: 'sandbox', href: 'sandbox', icon: '🧾' },
+  { id: 'decks', href: 'decks', icon: '📊' },
 ];
 
 const has = (u, ...r) => r.some(x => u.roles.includes(x));
 export const isAdmin = u => !!u.owner || has(u, 'admin');
 export const canReport = u => isAdmin(u) || has(u, 'moderator');
 export const canManageTeam = canReport;
-export function accessMap(saved = {}) {
-  return Object.fromEntries(MODULES.map(m => [m.id, Array.isArray(saved[m.id]) ? saved[m.id] : m.roles]));
-}
-export const canUse = (u, moduleId, saved) => isAdmin(u) || (accessMap(saved)[moduleId] || []).some(r => u.roles.includes(r));
-
-export function cleanAccess(raw = {}) {
-  return Object.fromEntries(MODULES.map(m => [m.id, ROLES.filter(r => r !== 'admin' && (raw[m.id] || []).includes(r))]));
-}
-export function cleanLinks(raw) {
-  return (Array.isArray(raw) ? raw : []).slice(0, 40).map((l, i) => ({
-    id: String(l.id || `l${Date.now()}${i}`).slice(0, 40),
-    title: String(l.title || '').trim().slice(0, 80),
-    desc: String(l.desc || '').trim().slice(0, 200),
-    url: String(l.url || '').trim().slice(0, 500),
-    roles: ROLES.filter(r => (l.roles || []).includes(r)),
-  })).filter(l => l.title && /^https:\/\//i.test(l.url));
-}
-export const linksFor = (u, links = []) => links.filter(l => isAdmin(u) || l.roles.some(r => u.roles.includes(r)));
-
 /**
  * Who may change whom.
  *  - Nobody but the owner can touch the owner.

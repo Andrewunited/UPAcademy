@@ -1,4 +1,4 @@
-import { PORTAL } from './strings.js?v=baf6d1ff7f';
+import { PORTAL } from './strings.js?v=5ef48546f8';
 // English / Russian dictionary for every screen of the portal.
 // Add a key in both languages; use {name} placeholders for values.
 export const DICT = {
@@ -23,7 +23,7 @@ export const DICT = {
     col_status: 'Status',
 
     // users
-    users_title: 'Users', users_sub: 'People, roles and permissions.', add_user: 'Add user', name: 'Full name', roles: 'Roles',
+    users_title: 'Users', users_sub: 'People and roles.', add_user: 'Add user', name: 'Full name', roles: 'Roles',
     active: 'Active', disabled: 'Disabled', set_password: 'Set new password', enable: 'Enable', disable: 'Disable',
     err_username_taken: 'That username is already used.', err_invalid_user: 'Fill in all fields. Password needs 8+ characters and at least one role.',
     err_password_too_short: 'Password needs at least 8 characters.', err_cannot_demote_self: 'You cannot remove your own admin access.',

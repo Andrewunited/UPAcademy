@@ -1,10 +1,10 @@
 // Frame page for a training app: loads this person's progress, hands it to the
 // app, and saves every change back.
-import { boot, api, t, toast, GOOGLE } from './core.js?v=baf6d1ff7f';
-import { stateKey } from './rules.mjs?v=baf6d1ff7f';
+import { boot, api, t, toast, GOOGLE } from './core.js?v=5ef48546f8';
+import { stateKey } from './rules.mjs?v=5ef48546f8';
 
 export async function hostApp(appId) {
-  const user = await boot({ active: appId, module: appId });
+  const user = await boot({ active: appId });
   const key = stateKey(appId);
   const { data } = await api(`/api/portal/state/${appId}`);
   const initial = {};
@@ -42,5 +42,5 @@ export async function hostApp(appId) {
     changed(k, v) { if (k !== key) return; pending = v; status.textContent = t('p_saving'); clearTimeout(timer); timer = setTimeout(flush, wait); },
   };
   addEventListener('beforeunload', e => { if (pending !== null || saving) { flush(); e.preventDefault(); } });
-  document.getElementById('app').src = `${appId}-app.html?v=baf6d1ff7f`;
+  document.getElementById('app').src = `${appId}-app.html?v=5ef48546f8`;
 }

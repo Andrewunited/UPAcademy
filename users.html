@@ -4,7 +4,7 @@
 <meta charset="utf-8"><base href="./"><meta name="up-google" content="1"><script>(function () {
   function check() {
     fetch('version.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
-      if (d.v === 'baf6d1ff7f' || sessionStorage.getItem('up-version') === d.v) return;
+      if (d.v === '5ef48546f8' || sessionStorage.getItem('up-version') === d.v) return;
       sessionStorage.setItem('up-version', d.v);
       return fetch(location.href, { cache: 'reload' }).then(function () { location.reload(); });
     }).catch(function () {});
@@ -13,7 +13,7 @@
   addEventListener('pageshow', function (e) { if (e.persisted) check(); });
 })();</script><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Users · UP Academy</title>
-<link rel="icon" href="favicon.svg"><link rel="stylesheet" href="up.css?v=baf6d1ff7f"><link rel="stylesheet" href="portal.css?v=baf6d1ff7f">
+<link rel="icon" href="favicon.svg"><link rel="stylesheet" href="up.css?v=5ef48546f8"><link rel="stylesheet" href="portal.css?v=5ef48546f8">
 </head>
 <body>
 <main>
@@ -22,16 +22,10 @@
   <div class="card hidden" id="teamCard"><h2 data-i18n="p_team"></h2><div class="muted small" data-i18n="p_roles_note" style="margin-bottom:10px"></div><div class="table-wrap"><table class="list">
     <thead><tr><th data-i18n="name"></th><th data-i18n="username"></th><th data-i18n="roles"></th><th data-i18n="col_status"></th><th></th></tr></thead>
     <tbody id="rows"></tbody></table></div></div>
-  <div class="card hidden" id="accessCard"><h2 data-i18n="p_access"></h2><div class="muted small" data-i18n="p_access_note" style="margin-bottom:10px"></div>
-    <div class="table-wrap"><table class="list matrix" id="matrix"></table></div></div>
-  <div class="card hidden" id="linksCard"><h2 data-i18n="p_links_title"></h2><div class="muted small" data-i18n="p_links_note" style="margin-bottom:10px"></div>
-    <div id="linkList"></div>
-    <div class="grid-2" style="margin-top:12px"><input class="input" id="lTitle"><input class="input" id="lUrl"><input class="input" id="lDesc"><div class="row" id="lRoles"></div></div>
-    <div class="row" style="margin-top:12px"><button class="btn btn-primary" id="lAdd" type="button" data-i18n="p_add_link"></button></div></div>
 </main>
 <script type="module">
-  import { boot, api, t, esc, onLang, modal, toast, errorText, portal } from './core.js?v=baf6d1ff7f';
-  import { ROLES, MODULES, userChangeError } from './rules.mjs?v=baf6d1ff7f';
+  import { boot, api, t, esc, onLang, modal, toast, errorText, portal } from './core.js?v=5ef48546f8';
+  import { ROLES, userChangeError } from './rules.mjs?v=5ef48546f8';
   const me = await boot({ active: 'users' });
   const team = portal.report;               // moderators, admins and the owner
   const $ = id => document.getElementById(id);
@@ -99,39 +93,7 @@
         catch (ex) { toast(errorText(ex.data?.error || ex.message), 4000); return false; }
       } }] });
   };
-  // ----- permissions and links (admins and owner) -----
-  let settings = null;
-  const LINK_ROLES = ROLES.filter(r => r !== 'admin');
-  function renderSettings() {
-    $('lTitle').placeholder = t('p_link_name'); $('lUrl').placeholder = t('p_link_url'); $('lDesc').placeholder = t('p_link_desc');
-    $('lRoles').innerHTML = LINK_ROLES.map(r => `<label class="small"><input type="checkbox" value="${r}" checked> ${esc(t('role_' + r))}</label>`).join('');
-    if (!settings) return;
-    $('matrix').innerHTML = `<thead><tr><th>${esc(t('p_tool_col'))}</th>${LINK_ROLES.map(r => `<th>${esc(t('role_' + r))}</th>`).join('')}</tr></thead><tbody>` +
-      MODULES.map(m => `<tr><td><b>${esc(t('nav_' + m.id))}</b></td>${LINK_ROLES.map(r => `<td><input type="checkbox" data-m="${m.id}" data-r="${r}" aria-label="${esc(t('nav_' + m.id) + ' ' + t('role_' + r))}" ${settings.access[m.id].includes(r) ? 'checked' : ''}></td>`).join('')}</tr>`).join('') + '</tbody>';
-    $('linkList').innerHTML = settings.links.map(l => `<div class="row" style="margin-bottom:6px"><b>${esc(l.title)}</b><span class="small muted">${esc(l.url)}</span><span class="spacer"></span><button class="btn btn-sm" type="button" data-rm="${esc(l.id)}">${esc(t('p_remove'))}</button></div>`).join('');
-  }
-  async function saveSettings(body) {
-    try { settings = await api('/api/portal/settings', { method: 'PUT', body }); toast(t('toast_saved')); }
-    catch (ex) { toast(errorText(ex.data?.error || ex.message), 4000); }
-    renderSettings();
-  }
-  if (portal.admin) {
-    $('accessCard').classList.remove('hidden'); $('linksCard').classList.remove('hidden');
-    settings = await api('/api/portal/settings');
-    renderSettings();
-    $('matrix').onchange = () => {
-      const access = Object.fromEntries(MODULES.map(m => [m.id, [...$('matrix').querySelectorAll(`[data-m="${m.id}"]:checked`)].map(x => x.dataset.r)]));
-      saveSettings({ access });
-    };
-    $('linkList').onclick = e => { const b = e.target.closest('[data-rm]'); if (b) saveSettings({ links: settings.links.filter(l => l.id !== b.dataset.rm) }); };
-    $('lAdd').onclick = async () => {
-      const link = { title: $('lTitle').value.trim(), url: $('lUrl').value.trim(), desc: $('lDesc').value.trim(), roles: [...$('lRoles').querySelectorAll(':checked')].map(x => x.value) };
-      if (!link.title || !/^https:\/\//i.test(link.url)) return toast(t('p_bad_link'), 4000);
-      await saveSettings({ links: [...settings.links, link] });
-      ['lTitle', 'lUrl', 'lDesc'].forEach(i => { $(i).value = ''; });
-    };
-  }
-  onLang(() => { render(); renderSettings(); }); load();
+  onLang(render); load();
 </script>
 </body>
 </html>
